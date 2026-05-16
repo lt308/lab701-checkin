@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>电科楼701室关门打卡记录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f6fa;
+            color: #2d3436;
+            line-height: 1.6;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 顶部标题区 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 16px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* 提醒文字 */
+        .notice {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+            padding: 12px 16px;
+            margin: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .notice::before {
+            content: "⚠️ ";
+        }
+
+        /* 打卡卡片 */
+        .checkin-card {
+            background: white;
+            margin: 12px 16px;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::before {
+            content: "📝";
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #636e72;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            -webkit-appearance: none;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* 拍照区域 */
+        .photo-section {
+            margin-bottom: 16px;
+        }
+
+        .photo-btn {
+            width: 100%;
+            padding: 16px;
+            background: #f8f9fa;
+            border: 2px dashed #b2bec3;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+            color: #636e72;
+        }
+
+        .photo-btn:active {
+            background: #e9ecef;
+            transform: scale(0.98);
+        }
+
+        .photo-btn.has-photo {
+            border-style: solid;
+            border-color: #00b894;
+            color: #00b894;
+        }
+
+        .photo-preview {
+            margin-top: 12px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* 提交按钮 */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-appearance: none;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .submit-btn:disabled {
+            background: #b2bec3;
+            cursor: not-allowed;
+        }
+
+        /* 记录列表 */
+        .records-section {
+            margin: 24px 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #636e72;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .record-item {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            position: relative;
+        }
+
+        .record-date {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .record-date::before {
+            content: "📅";
+            font-size: 16px;
+        }
+
+        .record-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .record-name {
+            font-size: 16px;
+            color: #636e72;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .record-name::before {
+            content: "👤";
+        }
+
+        .record-photo {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .record-photo img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .delete-btn {
+            background: #ff7675;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            -webkit-appearance: none;
+        }
+
+        .delete-btn:active {
+            background: #d63031;
+            transform: scale(0.95);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #b2bec3;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 320px;
+            animation: modalIn 0.2s ease-out;
+        }
+
+        @keyframes modalIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 4px;
+            margin-bottom: 16px;
+            -webkit-appearance: none;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            -webkit-appearance: none;
+        }
+
+        .modal-btn-cancel {
+            background: #f1f2f6;
+            color: #636e72;
+        }
+
+        .modal-btn-confirm {
+            background: #ff7675;
+            color: white;
+        }
+
+        .modal-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* 提示消息 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 16px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            z-index: 2000;
+            transition: transform 0.2s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* 今日已打卡标记 */
+        .today-badge {
+            display: inline-block;
+            background: #00b894;
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 8px;
+            font-weight: 500;
+        }
+
+        /* 覆盖提示 */
+        .override-hint {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .override-hint.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部标题 -->
+    <div class="header">
+        <h1>电科楼701室关门打卡记录</h1>
+    </div>
+
+    <!-- 提醒文字 -->
+    <div class="notice">
+        最后离开的人必须检查：关灯、关空调、关门；如遇下雨请关闭窗户。
+    </div>
+
+    <!-- 打卡填写区 -->
+    <div class="checkin-card">
+        <div class="card-title">今日打卡</div>
+        
+        <div class="override-hint" id="overrideHint">
+            ⚠️ 今天已有记录，提交将覆盖原有记录
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">最后离开人员姓名 <span style="color:#e17055">*</span></label>
+            <input type="text" class="form-input" id="nameInput" placeholder="请输入姓名" maxlength="20">
+        </div>
+
+        <div class="photo-section">
+            <label class="form-label">已关灯照片 <span style="color:#e17055">*</span></label>
+            <div class="photo-btn" id="photoBtn" onclick="document.getElementById('fileInput').click()">
+                📷 点击拍照或选择照片
+            </div>
+            <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handlePhotoSelect(event)">
+            <div class="photo-preview" id="photoPreview">
+                <img id="previewImg" src="" alt="预览">
+            </div>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" onclick="submitRecord()">提交打卡记录</button>
+    </div>
+
+    <!-- 记录列表 -->
+    <div class="records-section">
+        <div class="section-title">历史记录</div>
+        <div id="recordsList"></div>
+    </div>
+
+    <!-- 删除密码弹窗 -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal">
+            <div class="modal-title">🔒 需要管理员权限</div>
+            <input type="password" class="modal-input" id="passwordInput" placeholder="输入密码" maxlength="10">
+            <div class="modal-btns">
+                <button class="modal-btn modal-btn-cancel" onclick="closeModal()">取消</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmDelete()">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 数据存储键
+        const STORAGE_KEY = 'lab701_checkin_records';
+        const ADMIN_PASSWORD = '701';
+        
+        let currentPhoto = null;
+        let deleteTargetDate = null;
+
+        // 获取今天日期字符串
+        function getTodayStr() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        // 读取记录
+        function getRecords() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                return data ? JSON.parse(data) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        // 保存记录
+        function saveRecords(records) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+
+        // 显示提示
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // 处理照片选择
+        function handlePhotoSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('图片过大，请压缩后上传');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentPhoto = e.target.result;
+                document.getElementById('previewImg').src = currentPhoto;
+                document.getElementById('photoPreview').style.display = 'block';
+                document.getElementById('photoBtn').classList.add('has-photo');
+                document.getElementById('photoBtn').textContent = '✅ 已选择照片，点击更换';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 提交记录
+        function submitRecord() {
+            const name = document.getElementById('nameInput').value.trim();
+            
+            if (!name) {
+                showToast('请输入姓名');
+                document.getElementById('nameInput').focus();
+                return;
+            }
+            
+            if (!currentPhoto) {
+                showToast('请拍摄或上传照片');
+                return;
+            }
+
+            const today = getTodayStr();
+            const records = getRecords();
+            
+            // 覆盖旧记录
+            records[today] = {
+                name: name,
+                photo: currentPhoto,
+                timestamp: Date.now()
+            };
+            
+            saveRecords(records);
+            
+            // 重置表单
+            document.getElementById('nameInput').value = '';
+            currentPhoto = null;
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('photoBtn').classList.remove('has-photo');
+            document.getElementById('photoBtn').textContent = '📷 点击拍照或选择照片';
+            document.getElementById('fileInput').value = '';
+            
+            showToast(records[today] ? '打卡成功（已覆盖今日旧记录）' : '打卡成功');
+            renderRecords();
+        }
+
+        // 渲染记录列表
+        function renderRecords() {
+            const records = getRecords();
+            const container = document.getElementById('recordsList');
+            const dates = Object.keys(records).sort((a, b) => b.localeCompare(a));
+            const today = getTodayStr();
+
+            // 检查今日是否已打卡，显示覆盖提示
+            const overrideHint = document.getElementById('overrideHint');
+            if (dates.includes(today)) {
+                overrideHint.classList.add('show');
+            } else {
+                overrideHint.classList.remove('show');
+            }
+
+            if (dates.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div>暂无打卡记录</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = dates.map(date => {
+                const record = records[date];
+                const isToday = date === today;
+                return `
+                    <div class="record-item" id="record-${date}">
+                        <div class="record-date">
+                            ${date}
+                            ${isToday ? '<span class="today-badge">今日</span>' : ''}
+                        </div>
+                        <div class="record-info">
+                            <div class="record-name">${record.name}</div>
+                            <button class="delete-btn" onclick="openDeleteModal('${date}')">删除</button>
+                        </div>
+                        <div class="record-photo">
+                            <img src="${record.photo}" alt="关灯照片" loading="lazy">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 自动滚动到今日记录
+            setTimeout(() => {
+                const todayEl = document.getElementById(`record-${today}`);
+                if (todayEl) {
+                    todayEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    // 如果没有今日记录，滚动到顶部（最新记录）
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }, 100);
+        }
+
+        // 打开删除弹窗
+        function openDeleteModal(date) {
+            deleteTargetDate = date;
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('deleteModal').classList.add('active');
+            setTimeout(() => document.getElementById('passwordInput').focus(), 100);
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            deleteTargetDate = null;
+        }
+
+        // 确认删除
+        function confirmDelete() {
+            const input = document.getElementById('passwordInput').value;
+            
+            if (input !== ADMIN_PASSWORD) {
+                showToast('密码错误');
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+                return;
+            }
+
+            if (deleteTargetDate) {
+                const records = getRecords();
+                delete records[deleteTargetDate];
+                saveRecords(records);
+                showToast('删除成功');
+                renderRecords();
+            }
+            
+            closeModal();
+        }
+
+        // 点击弹窗外部关闭
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // 密码框回车确认
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') confirmDelete();
+        });
+
+        // 页面加载时渲染
+        document.addEventListener('DOMContentLoaded', renderRecords);
+    </script>
+</body>
+</html>
